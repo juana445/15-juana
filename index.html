@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Sorteo 15 de Juana</title>
+
+<style>
+body {
+    font-family: Arial;
+    text-align: center;
+    background: linear-gradient(135deg, #ffb6c1, #ff69b4);
+    color: white;
+    padding: 20px;
+}
+
+h1 {
+    font-size: 32px;
+}
+
+button {
+    padding: 12px 25px;
+    margin: 10px;
+    background: white;
+    color: #ff1493;
+    border: none;
+    border-radius: 20px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+input {
+    padding: 10px;
+    margin: 10px;
+    border-radius: 10px;
+    border: none;
+}
+
+#ruleta {
+    font-size: 28px;
+    margin-top: 30px;
+    height: 40px;
+}
+
+#ganador {
+    font-size: 26px;
+    margin-top: 20px;
+    color: yellow;
+    font-weight: bold;
+    display: none;
+}
+</style>
+
+</head>
+
+<body>
+
+<h1>🎉 Sorteo 15 de Juana 🎉</h1>
+
+<div id="inicio">
+    <button onclick="modoInvitado()">INVITADO</button>
+    <button onclick="modoAnfitrion()">ANFITRIÓN</button>
+</div>
+
+<div id="invitado" style="display:none;">
+    <h2>Participar 🎁</h2>
+    <input id="nombre" placeholder="Nombre"><br>
+    <input id="telefono" placeholder="Teléfono"><br>
+    <button onclick="registrar()">Participar</button>
+    <p id="msg"></p>
+</div>
+
+<div id="login" style="display:none;">
+    <h2>Acceso anfitrión 🔐</h2>
+    <input id="pass" placeholder="Contraseña"><br>
+    <button onclick="entrar()">Entrar</button>
+</div>
+
+<div id="anfitrion" style="display:none;">
+    <h2>🎤 Momento del sorteo</h2>
+    <p id="total"></p>
+
+    <button onclick="iniciarRuleta()">🎲 GIRAR</button>
+
+    <div id="ruleta"></div>
+    <div id="ganador"></div>
+</div>
+
+<audio id="sonido">
+    <source src="https://www.soundjay.com/buttons/sounds/button-3.mp3">
+</audio>
+
+<script>
+
+let clave = "juanamis15años";
+let participantes = JSON.parse(localStorage.getItem("participantes")) || [];
+
+function guardar() {
+    localStorage.setItem("participantes", JSON.stringify(participantes));
+}
+
+function modoInvitado() {
+    document.getElementById("inicio").style.display="none";
+    document.getElementById("invitado").style.display="block";
+}
+
+function modoAnfitrion() {
+    document.getElementById("inicio").style.display="none";
+    document.getElementById("login").style.display="block";
+}
+
+function registrar() {
+
+    let nombre = document.getElementById("nombre").value;
+    let telefono = document.getElementById("telefono").value;
+
+    if(nombre=="" || telefono=="") {
+        alert("Completá todo");
+        return;
+    }
+
+    if(localStorage.getItem("yaRegistro")) {
+        document.getElementById("msg").innerText="Ya participaste 😏";
+        return;
+    }
+
+    let repetido = participantes.some(p => p.telefono === telefono);
+
+    if(repetido) {
+        document.getElementById("msg").innerText="Ese número ya está registrado 🚫";
+        return;
+    }
+
+    participantes.push({nombre, telefono});
+    guardar();
+
+    localStorage.setItem("yaRegistro", "si");
+
+    document.getElementById("msg").innerText="¡Estás participando! 🎉";
+}
+
+function entrar() {
+    let pass = document.getElementById("pass").value;
+
+    if(pass === clave) {
+        document.getElementById("login").style.display="none";
+        document.getElementById("anfitrion").style.display="block";
+        document.getElementById("total").innerText="Participantes: " + participantes.length;
+    } else {
+        alert("Contraseña incorrecta");
+    }
+}
+
+function iniciarRuleta() {
+
+    if(participantes.length === 0) {
+        alert("No hay participantes");
+        return;
+    }
+
+    let ruleta = document.getElementById("ruleta");
+    let ganadorDiv = document.getElementById("ganador");
+    ganadorDiv.style.display = "none";
+
+    let vueltas = 20;
+    let i = 0;
+
+    let intervalo = setInterval(() => {
+        let random = participantes[Math.floor(Math.random() * participantes.length)];
+        ruleta.innerText = random.nombre;
+        i++;
+
+        if(i > vueltas) {
+            clearInterval(intervalo);
+
+            let ganador = participantes[Math.floor(Math.random() * participantes.length)];
+
+            document.getElementById("sonido").play();
+
+            ganadorDiv.innerText = "🎉 GANADOR: " + ganador.nombre + " - " + ganador.telefono;
+            ganadorDiv.style.display = "block";
+        }
+
+    }, 100);
+}
+
+</script>
+
+</body>
+</html>
